@@ -1,0 +1,10 @@
+{
+  "session_id": "sample",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "migrations/0001_create_shipments.sql",
+    "old_string": "a",
+    "new_string": "b"
+  }
+}
