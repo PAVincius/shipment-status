@@ -45,7 +45,10 @@ def post_status(db, monkeypatch):
 def test_bad_shipment_data_returns_500(db, post_status, bad_column):
     columns = {"status": "in_transit", "ship_date": "2026-10-02"} | bad_column
     add_shipment(db, tracking_number="FH-500005", **columns)
-    assert post_status("FH-500005") == (500, {"error": "shipment data is invalid"})
+    assert post_status("FH-500005") == (
+        500,
+        {"error": "we can't show this shipment's status right now"},
+    )
 
 
 def test_invalid_tracking_number_returns_400(post_status):

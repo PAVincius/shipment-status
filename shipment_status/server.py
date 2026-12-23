@@ -28,7 +28,7 @@ class Handler(BaseHTTPRequestHandler):
             result = status_reply(self.db, json.loads(self.rfile.read(size))["tracking_number"])
         except ShipmentDataError as error:
             self.log_error("bad shipment data: %s", error)
-            return self.send_json(500, {"error": "shipment data is invalid"})
+            return self.send_json(500, {"error": "we can't show this shipment's status right now"})
         except (ValueError, KeyError, TypeError):
             return self.send_json(400, {"error": "send a valid tracking_number"})
         if result is None:
