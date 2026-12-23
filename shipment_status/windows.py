@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 
 # Business days after the ship date: (earliest, latest).
-TRANSIT_DAYS = {
+TRANSIT_BUSINESS_DAYS = {
     "standard": (2, 4),
     "express": (1, 2),
 }
@@ -21,9 +21,9 @@ def add_business_days(start: date, days: int) -> date:
 
 def delivery_window(ship_date: date, service_level: str) -> tuple[date, date]:
     """Return the earliest and latest delivery dates."""
-    if service_level not in TRANSIT_DAYS:
+    if service_level not in TRANSIT_BUSINESS_DAYS:
         raise ValueError(f"unknown service level: {service_level!r}")
-    earliest, latest = TRANSIT_DAYS[service_level]
+    earliest, latest = TRANSIT_BUSINESS_DAYS[service_level]
     return add_business_days(ship_date, earliest), add_business_days(ship_date, latest)
 
 
