@@ -15,6 +15,10 @@ MESSAGES = {
 }
 
 
+class ShipmentDataError(Exception):
+    """A stored shipment has a value that the service can't use."""
+
+
 def status_reply(db: sqlite3.Connection, tracking_number: str) -> dict | None:
     """Return the status reply, or None if the shipment doesn't exist."""
     if not isinstance(tracking_number, str) or not TRACKING_NUMBER.fullmatch(tracking_number):
@@ -23,11 +27,16 @@ def status_reply(db: sqlite3.Connection, tracking_number: str) -> dict | None:
     if shipment is None:
         return None
     status = shipment["status"]
+    if status not in MESSAGES:
+        raise ShipmentDataError(f"{tracking_number}: unknown status: {status!r}")
     message = MESSAGES[status]
     window = None
     if status != "delivered" and shipment["ship_date"] is not None:
-        ship_date = date.fromisoformat(shipment["ship_date"])
-        earliest, latest = delivery_window(ship_date, shipment["service_level"])
+        try:
+            ship_date = date.fromisoformat(shipment["ship_date"])
+            earliest, latest = delivery_window(ship_date, shipment["service_level"])
+        except ValueError as error:
+            raise ShipmentDataError(f"{tracking_number}: {error}") from error
         window = {"earliest": earliest.isoformat(), "latest": latest.isoformat()}
         if status == "in_transit":
             message = f"{message} Expected delivery: {format_window(earliest, latest)}."
