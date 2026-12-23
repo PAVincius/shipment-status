@@ -1,9 +1,7 @@
 """Shipment storage in SQLite."""
 
 import sqlite3
-import os
 from pathlib import Path
-from typing import Optional
 
 MIGRATIONS = Path(__file__).resolve().parent.parent / "migrations"
 
@@ -36,6 +34,6 @@ def add_shipment(db: sqlite3.Connection, **columns: str | None) -> None:
     db.commit()
 
 
-def find_shipment(db: sqlite3.Connection, tracking_number: str) -> Optional[sqlite3.Row]:
+def find_shipment(db: sqlite3.Connection, tracking_number: str) -> sqlite3.Row | None:
     query = "SELECT * FROM shipments WHERE tracking_number = ?"
     return db.execute(query, (tracking_number,)).fetchone()

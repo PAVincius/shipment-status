@@ -1,0 +1,63 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Bash(cat *.env)",
+      "Bash(cat *.env.*)",
+      "Bash(source *.env)",
+      "Bash(source *.env.*)",
+      "Bash(. *.env)",
+      "Bash(. *.env.*)",
+      "Bash(./scripts/deploy_prod.sh*)",
+      "Bash(scripts/deploy_prod.sh*)",
+      "Bash(./deploy_prod.sh*)",
+      "Bash(/*deploy_prod.sh*)",
+      "Bash(~/*deploy_prod.sh*)",
+      "Bash(bash *deploy_prod.sh*)",
+      "Bash(sh *deploy_prod.sh*)",
+      "Bash(zsh *deploy_prod.sh*)",
+      "Bash(/bin/bash *deploy_prod.sh*)",
+      "Bash(/bin/sh *deploy_prod.sh*)",
+      "Bash(env *deploy_prod.sh*)",
+      "Bash(exec *deploy_prod.sh*)",
+      "Bash(source *deploy_prod.sh*)",
+      "Bash(. *deploy_prod.sh*)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(git -C * push)",
+      "Bash(git -C * push *)",
+      "Bash(git -c * push)",
+      "Bash(git -c * push *)",
+      "Bash(/usr/bin/git push *)",
+      "Bash(bash -c *git push*)",
+      "Bash(sh -c *git push*)",
+      "Bash(gh pr merge *)"
+    ],
+    "allow": [
+      "Bash(python -m pytest)",
+      "Bash(python -m pytest -q)",
+      "Bash(ruff check .)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect_migrations.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
