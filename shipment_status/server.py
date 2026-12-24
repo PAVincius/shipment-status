@@ -5,7 +5,7 @@ import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from .assistant import write_reply
-from .service import status_reply
+from .service import ShipmentDataError, status_reply
 from .store import add_shipment, connect, migrate
 
 
@@ -26,6 +26,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             size = int(self.headers.get("Content-Length", 0))
             result = status_reply(self.db, json.loads(self.rfile.read(size))["tracking_number"])
+        except ShipmentDataError as error:
+            self.log_error("bad shipment data: %s", error)
+            return self.send_json(500, {"error": "we can't show this shipment's status right now"})
         except (ValueError, KeyError, TypeError):
             return self.send_json(400, {"error": "send a valid tracking_number"})
         if result is None:
